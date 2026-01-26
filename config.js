@@ -5,7 +5,7 @@ const WeatherConfig = {
     API_KEY: localStorage.getItem('weather_api_key') || 'a87cb6491be7846513feea1406783c63',
 
     // City configuration (e.g., "Pune,IN", "London,GB")
-    CITY: localStorage.getItem('weather_city') || 'Pune,IN',
+    CITY: localStorage.getItem('weather_city') || 'Hinganghat,IN',
 
     // Weather check interval in milliseconds (default: 1 hour)
     UPDATE_INTERVAL: 60 * 60 * 1000, // 1 hour
@@ -37,5 +37,20 @@ const WeatherConfig = {
     // Check if configuration is complete
     isConfigured: function () {
         return this.API_KEY && this.CITY;
+    }
+};
+
+const PlantAPIConfig = {
+    // Perenual API Key
+    // Get your key at https://perenual.com/
+    API_KEY: localStorage.getItem('plant_api_key') || 'sk-O99O696a6fecdf8fe14376', // User provided key
+
+    API_ENDPOINT: 'https://perenual.com/api',
+
+    saveKey: function (key) {
+        if (key) {
+            localStorage.setItem('plant_api_key', key);
+            this.API_KEY = key;
+        }
     }
 };

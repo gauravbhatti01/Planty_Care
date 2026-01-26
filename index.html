@@ -24,6 +24,7 @@
         <aside class="sidebar">
             <div class="brand">
                 <span class="brand-name">Planty</span>
+                <a href="https://www.gauravbhatti.in" target="_blank" class="brand-subtitle">by Gaurav Bhatti</a>
             </div>
 
             <!-- Weather Section -->
@@ -101,6 +102,10 @@
                     </button>
                 </div>
 
+                <button class="btn-secondary" style="margin-top:12px; border-style:dashed;" onclick="bulkAddUI.open()">
+                    📝 Bulk Import
+                </button>
+
                 <div id="searchLoader"
                     style="display:none; text-align:center; margin-top:8px; font-size:0.75rem; color:var(--text-light);">
                     Searching...
@@ -116,6 +121,8 @@
                     Enable Alerts
                 </button>
             </div>
+
+
         </aside>
 
         <main class="main-content">
@@ -174,6 +181,10 @@
     <script src="weather-service.js"></script>
     <script src="plant-service.js"></script>
     <script src="scanner-service.js"></script>
+    <script src="perenual-service.js"></script>
+    <script src="plant-detail-ui.js"></script>
+    <script src="bulk-manager.js"></script>
+    <script src="bulk-add-ui.js"></script>
 
     <script>
         const fertMap = { "3": "Bloom Food", "6": "All-Purpose", "14": "Cactus Mix" };
@@ -183,7 +194,6 @@
             const val = input.value.toLowerCase();
             const list = document.getElementById("suggestions");
 
-            // Hide care info when typing manually
             document.getElementById("careInfo").style.display = "none";
 
             if (!val) {
@@ -191,29 +201,102 @@
                 return;
             }
 
-            // Ensure service is initialized
+            // 1. Local Search (Legacy)
             if (!plantService.isLoaded) await plantService.init();
-            const matches = plantService.search(val);
+            const localMatches = plantService.search(val);
 
-            if (matches.length > 0) {
-                list.innerHTML = matches.map(p => `
-                    <div class="suggestion-item" onclick="selectPlant('${p.name.replace(/'/g, "\\'")}', ${p.interval}, '${p.fertilizer}', '${p.img}', '${p.sunlight || ''}')">
-                        <img src="${p.img.includes('http') ? p.img : 'https://loremflickr.com/40/40/' + p.img}" style="width:32px; height:32px; border-radius:6px; object-fit:cover;">
+            // 2. API Search toggle (Implicit or explicit?)
+            // For now, we mix them or prioritize API if local is empty?
+            // Let's show local first, then a "Search API" option, or auto-fetch if val is long enough.
+
+            let html = localMatches.map(p => {
+                const imgUrl = p.img.includes('http') || p.img.includes('.')
+                    ? p.img
+                    : `https://loremflickr.com/40/40/${p.img}`;
+
+                return `
+                 <div class="suggestion-item" onclick="selectPlant('${p.name.replace(/'/g, "\\'")}', ${p.interval}, '${p.fertilizer}', '${p.img}', '${p.sunlight || ''}')">
+                    <img src="${imgUrl}" style="width:32px; height:32px; border-radius:6px; object-fit:cover;">
+                    <div style="flex:1">
+                        <div style="font-weight:600; font-size:0.9rem">${p.name}</div>
+                        <div style="font-size:0.75rem; color:var(--text-light)">Local • ${p.interval}d</div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Append API Search Option
+            html += `
+                <div class="suggestion-item" style="color:var(--primary-main); font-weight:500;" onclick="searchPerenual('${val}')">
+                    🌐 Search Online Database for "${val}"
+                </div>
+            `;
+
+            list.innerHTML = html;
+            list.style.display = "block";
+        }
+
+        async function searchPerenual(query) {
+            const list = document.getElementById("suggestions");
+            const loader = document.getElementById("searchLoader");
+
+            list.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                const results = await perenualService.searchPlants(query);
+                loader.style.display = 'none';
+
+                if (results.length === 0) {
+                    alert("No plants found in online database.");
+                    return;
+                }
+
+                // Render remote results
+                list.innerHTML = results.map(p => `
+                    <div class="suggestion-item" onclick="selectOnlinePlant(${p.id})">
+                        <img src="${p.default_image?.regular_url || 'https://loremflickr.com/40/40/plant'}" style="width:32px; height:32px; border-radius:6px; object-fit:cover;">
                         <div style="flex:1">
-                            <div style="font-weight:600; font-size:0.9rem">${p.name}</div>
-                            <div style="font-size:0.75rem; color:var(--text-light)">${p.interval}d</div>
+                            <div style="font-weight:600; font-size:0.9rem">${p.common_name}</div>
+                            <div style="font-size:0.75rem; color:var(--text-light)">Scient: ${p.scientific_name[0]}</div>
                         </div>
                     </div>
                 `).join('');
-                list.style.display = "block";
-            } else {
-                list.innerHTML = `
-                    <div style="padding:16px; font-size:0.9rem; color:var(--primary-main); font-weight:500; text-align:center; cursor:pointer;" onclick="searchOnline('${input.value}')">
-                        Search online for "${input.value}" →
-                    </div>
-                 `;
-                list.style.display = "block";
+                list.style.display = 'block';
+
+            } catch (e) {
+                loader.style.display = 'none';
+                alert(e.message);
             }
+        }
+
+        async function selectOnlinePlant(apiId) {
+            const loader = document.getElementById("searchLoader");
+            loader.style.display = 'block';
+            document.getElementById("suggestions").style.display = 'none';
+
+            try {
+                const details = await perenualService.getPlantDetails(apiId);
+                if (details) {
+                    // Open Detail View instead of auto-save
+                    plantDetailUI.open(details);
+                }
+            } catch (e) {
+                alert("Failed to details: " + e.message);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        // Unified Add Function (Database Integration)
+        function saveToMyGarden(plantData) {
+            plants.push(plantData);
+            localStorage.setItem("smart_plants_v4", JSON.stringify(plants));
+            updateSystem();
+
+            // UI Feedback
+            document.getElementById("newPlantName").value = "";
+            window.selectedImgKey = null;
         }
 
         async function searchOnline(query) {
@@ -346,7 +429,10 @@
             if (!confirm("Did you just water your entire garden? This will reset all timers.")) return;
 
             const now = Date.now();
-            plants.forEach(p => p.lastDone = now);
+            plants.forEach(p => {
+                p.last_watered_at = now;
+                p.lastDone = now; // Maintain legacy sync
+            });
             localStorage.setItem("smart_plants_v4", JSON.stringify(plants));
             updateSystem();
 
@@ -367,69 +453,11 @@
             const isHot = weatherService.isHotWeather();
 
             plants.forEach((p, i) => {
-                const originalInterval = p.interval;
-                const adjustedInterval = weatherService.getAdjustedInterval(originalInterval);
-                const msInterval = adjustedInterval * 24 * 60 * 60 * 1000;
-                const nextCheck = p.lastDone + msInterval;
-                const timeLeft = nextCheck - now;
-                const isDue = timeLeft <= 0;
-
-                const daysLeft = Math.ceil(timeLeft / (24 * 60 * 60 * 1000));
-
-                let statusLabel = "";
-                if (isDue) {
-                    statusLabel = "Needs Water";
-                } else {
-                    statusLabel = `Water in ${daysLeft}d`;
-                }
-
-                // Icons
-                const deleteIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`;
-                const waterIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
-
-                html += `
-                <div class="plant-card ${isDue ? 'overdue' : ''}" style="animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards ${i * 0.08}s">
-                    <div class="card-header">
-                        <div class="card-img-box">
-                            <img src="${p.img}" alt="${p.name}" class="card-img" onclick="openModal('${p.img}')">
-                        </div>
-                        <div class="card-title-group">
-                            <div class="card-title">${p.name}</div>
-                            <div class="card-status ${isDue ? 'alert' : ''}">
-                                ${statusLabel}
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card-stats">
-                        <div class="stat-item">
-                            <span class="stat-label">Frequency</span>
-                            <span class="stat-value">${adjustedInterval} days</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Light</span>
-                            <span class="stat-value">${(p.sunlight || 'Indirect').split(' ')[0]}</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Nutrients</span>
-                            <span class="stat-value">${(p.fertilizer || 'Basic').split(' ')[0]}</span>
-                        </div>
-                    </div>
-
-                    <div class="card-actions">
-                         <button class="btn-action-primary" onclick="resetPlant(${i})">
-                            ${waterIcon}
-                            <span>Mark Watered</span>
-                        </button>
-                        <button class="btn-action-icon" onclick="deletePlant(${i})" title="Remove">
-                            ${deleteIcon}
-                        </button>
-                    </div>
-                </div>
-                `;
+                html += renderPlantCard(p, i);
             });
 
-            if (!html) {
+            // Empty state check...
+            if (!plants.length) {
                 html = `
                 <div class="empty-state" style="text-align:center; padding: 60px; color:var(--text-light);">
                     <div style="font-size: 3rem; margin-bottom: 16px; opacity:0.3;">🌱</div>
@@ -441,6 +469,106 @@
             list.innerHTML = html;
         }
 
+        // --- NEW: Plant Care Card Component ---
+        function renderPlantCard(p, index) {
+            // Normalize Data (Legacy vs New Schema)
+            const id = p.id || index; // Use index as fallback ID for legacy
+            const name = p.common_name || p.name;
+            const originalInterval = parseInt(p.watering_interval || p.interval || 7, 10);
+            const lastDone = p.last_watered_at || p.lastDone;
+
+            // Image Resolver
+            let img = p.image_url || p.img || '';
+            if (img && !img.includes('http') && !img.includes('.')) {
+                img = `https://loremflickr.com/400/300/${img}`;
+            } else if (!img) {
+                img = `https://loremflickr.com/400/300/${name},plant`;
+            }
+
+            const sunlight = p.sunlight || 'Indirect';
+            const fertilizer = p.fertilizer || 'Balanced';
+
+            const adjustedInterval = weatherService.getAdjustedInterval(originalInterval);
+
+            // Logic: Next Water Date
+            // Using the helper from PerenualService if available, else local logic
+            const nextCheck = PerenualService.calculateNextWaterDate
+                ? PerenualService.calculateNextWaterDate(lastDone, adjustedInterval).getTime()
+                : (lastDone + (adjustedInterval * 24 * 60 * 60 * 1000));
+
+            const now = Date.now();
+            const timeLeft = nextCheck - now;
+            const isDue = timeLeft <= 0;
+            const daysLeft = Math.ceil(timeLeft / (24 * 60 * 60 * 1000));
+
+            // Visual State: Needs Attention
+            const statusLabel = isDue ? "Needs Water" : `Water in ${daysLeft}d`;
+
+            const deleteIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`;
+            const waterIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+
+            const diff = originalInterval - adjustedInterval;
+            const explanation = diff > 0
+                ? `Base: ${originalInterval} days - ${diff} day(s) (Hot Weather)`
+                : `Standard Schedule (${originalInterval} days)`;
+
+            return `
+                <div class="plant-card ${isDue ? 'overdue' : ''}" style="animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards ${index * 0.08}s">
+                    <div class="card-header">
+                        <div class="card-img-box">
+                            <img src="${img}" alt="${name}" class="card-img" onclick="openModal('${img}')">
+                        </div>
+                        <div class="card-title-group">
+                            <div class="card-title">${name}</div>
+                            <div class="card-status ${isDue ? 'alert' : ''}" title="Next Watering: ${new Date(nextCheck).toLocaleDateString()}">
+                                ${statusLabel}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-stats">
+                        <div class="stat-item" title="${explanation}">
+                            <span class="stat-label">Frequency</span>
+                            <span class="stat-value">
+                                ${adjustedInterval} days 
+                                ${diff > 0 ? '<span style="color:#d97706; font-size:0.8em">🔥</span>' : ''}
+                            </span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Light</span>
+                            <span class="stat-value" title="${sunlight}">${(sunlight.toString().split(',')[0] || 'Indirect')}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Nutrients</span>
+                            <span class="stat-value" title="${fertilizer}">${(fertilizer.toString().split(',')[0] || 'Basic')}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                         <button class="btn-action-primary" onclick="markAsWatered(${index})">
+                            ${waterIcon}
+                            <span>Watered Today</span>
+                        </button>
+                        <button class="btn-action-icon" onclick="deletePlant(${index})" title="Remove">
+                            ${deleteIcon}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Updated "Mark as Watered" function
+        function markAsWatered(index) {
+            const p = plants[index];
+            if (p.last_watered_at) {
+                p.last_watered_at = Date.now();
+            } else {
+                p.lastDone = Date.now();
+            }
+            localStorage.setItem("smart_plants_v4", JSON.stringify(plants));
+            updateSystem();
+        }
+
         function addNewPlant() {
             const name = document.getElementById("newPlantName").value;
             const interval = parseInt(document.getElementById("newPlantInterval").value);
@@ -450,10 +578,9 @@
             const newPlant = {
                 name: name,
                 interval: interval,
-                lastDone: Date.now(),
-                img: window.selectedImgKey && (window.selectedImgKey.includes('http') || window.selectedImgKey.includes('.')) ?
-                    window.selectedImgKey :
-                    `https://loremflickr.com/400/300/${window.selectedImgKey || name + ',plant'}`,
+                last_watered_at: Date.now(), // Use new schema
+                lastDone: Date.now(), // Legacy sync
+                img: window.selectedImgKey || name,
                 fertilizer: window.selectedFertilizer || plantService.getFertilizer(interval),
                 sunlight: window.selectedSunlight || plantService.getSunlight(interval)
             };
@@ -481,11 +608,7 @@
             }
         }
 
-        function resetPlant(index) {
-            plants[index].lastDone = Date.now();
-            localStorage.setItem("smart_plants_v4", JSON.stringify(plants));
-            updateSystem();
-        }
+
 
         // Run automation check every 30 seconds
         setInterval(() => {
@@ -496,6 +619,21 @@
         // Initial render
         initWeatherUI();
         updateSystem();
+
+        // Initialize Bulk Manager
+        const bulkManager = new BulkManager(plantService);
+        const bulkAddUI = new BulkAddUI(bulkManager, (newPlants) => {
+            plants.push(...newPlants);
+            localStorage.setItem("smart_plants_v4", JSON.stringify(plants));
+            updateSystem();
+            // Optional: Show confetti or toast
+            // alert(`Added ${newPlants.length} plants!`);
+        });
+
+        // Initialize Detail UI (Callback -> saveToMyGarden)
+        const plantDetailUI = new PlantDetailUI((plantData) => {
+            saveToMyGarden(plantData);
+        });
     </script>
 
 </body>

@@ -3,31 +3,59 @@ class PlantService {
     constructor() {
         // Embedded database to avoid CORS issues on local file:// execution
         this.plants = [
-            { "name": "Snake Plant", "interval": 14, "fertilizer": "Every 2 months (Spring/Summer)", "img": "snakeplant", "sunlight": "Low to Indirect Bright" },
-            { "name": "Pothos", "interval": 6, "fertilizer": "Monthly (Spring-Fall)", "img": "pothos,plant", "sunlight": "Low to Bright Indirect" },
-            { "name": "ZZ Plant", "interval": 14, "fertilizer": "Once or twice a year", "img": "zzplant", "sunlight": "Low to Bright Indirect" },
-            { "name": "Spider Plant", "interval": 6, "fertilizer": "Monthly (Spring/Summer)", "img": "spiderplant", "sunlight": "Indirect Bright" },
+            // --- Common Houseplants ---
+            { "name": "Snake Plant", "interval": 14, "fertilizer": "Every 2 months", "img": "snakeplant", "sunlight": "Low to Indirect Bright" },
+            { "name": "Money Plant (Pothos)", "interval": 7, "fertilizer": "Monthly", "img": "moneyplant,pothos", "sunlight": "Indirect Bright" },
+            { "name": "Areca Palm", "interval": 5, "fertilizer": "Monthly", "img": "arecapalm", "sunlight": "Indirect Bright" },
+            { "name": "Aloe Vera", "interval": 14, "fertilizer": "Bi-annually", "img": "aloevera", "sunlight": "Direct Bright" },
             { "name": "Peace Lily", "interval": 6, "fertilizer": "Every 6 weeks", "img": "peacelily", "sunlight": "Low to Indirect Medium" },
-            { "name": "Monstera", "interval": 6, "fertilizer": "Monthly (Spring/Summer)", "img": "monstera,plant", "sunlight": "Bright Indirect" },
-            { "name": "Rubber Plant", "interval": 6, "fertilizer": "Monthly (Spring/Summer)", "img": "rubberplant", "sunlight": "Bright Indirect" },
-            { "name": "Aloe Vera", "interval": 14, "fertilizer": "Once a year (Spring)", "img": "aloe,plant", "sunlight": "Direct Bright" },
-            { "name": "Philodendron", "interval": 6, "fertilizer": "Monthly (Spring/Summer)", "img": "philodendron,plant", "sunlight": "Indirect Bright" },
-            { "name": "Lavender", "interval": 7, "fertilizer": "Once in Spring", "img": "lavender,flower", "sunlight": "Direct Bright" },
-            { "name": "Rosemary", "interval": 7, "fertilizer": "Once in Spring", "img": "rosemary,plant", "sunlight": "Direct Bright" },
-            { "name": "Basil", "interval": 3, "fertilizer": "Every 2 weeks", "img": "basil,herb", "sunlight": "Direct Bright" },
-            { "name": "Orchid", "interval": 7, "fertilizer": "Every 2 weeks (Weakly)", "img": "orchid,flower", "sunlight": "Indirect Bright" },
-            { "name": "Boston Fern", "interval": 3, "fertilizer": "Monthly (Spring/Summer)", "img": "bostonfern", "sunlight": "Indirect Medium" },
-            { "name": "Fiddle Leaf Fig", "interval": 7, "fertilizer": "Monthly (Spring/Summer)", "img": "fiddleleaffig,plant", "sunlight": "Bright Indirect" },
-            { "name": "Jade Plant", "interval": 14, "fertilizer": "Every 2 months (Spring/Summer)", "img": "jadeplant", "sunlight": "Direct Bright" },
-            { "name": "English Ivy", "interval": 6, "fertilizer": "Monthly (Spring/Summer)", "img": "englishivy", "sunlight": "Medium to Bright Indirect" },
-            { "name": "Calathea", "interval": 3, "fertilizer": "Monthly (Spring/Summer)", "img": "calathea,plant", "sunlight": "Indirect Medium" },
-            { "name": "Bromeliad", "interval": 7, "fertilizer": "Monthly (Weakly)", "img": "bromeliad", "sunlight": "Bright Indirect" },
-            { "name": "Cactus", "interval": 21, "fertilizer": "Once in Spring", "img": "cactus,plant", "sunlight": "Direct Bright" },
-            { "name": "Succulent Mix", "interval": 14, "fertilizer": "Monthly (Spring/Summer)", "img": "succulent,plant", "sunlight": "Direct Bright" },
-            { "name": "African Violet", "interval": 5, "fertilizer": "Every 2 weeks", "img": "africanviolet", "sunlight": "Indirect Bright" },
-            { "name": "Begonia", "interval": 4, "fertilizer": "Every 2 weeks", "img": "begonia", "sunlight": "Indirect Bright" },
-            { "name": "Prayer Plant", "interval": 3, "fertilizer": "Monthly (Spring/Summer)", "img": "prayerplant", "sunlight": "Indirect Medium" },
-            { "name": "Air Plant", "interval": 7, "fertilizer": "Monthly (Spray)", "img": "airplant", "sunlight": "Bright Indirect" }
+            { "name": "Spider Plant", "interval": 6, "fertilizer": "Monthly", "img": "spiderplant", "sunlight": "Indirect Bright" },
+            { "name": "Rubber Plant", "interval": 7, "fertilizer": "Monthly", "img": "rubberplant", "sunlight": "Bright Indirect" },
+            { "name": "ZZ Plant", "interval": 14, "fertilizer": "Yearly", "img": "zzplant", "sunlight": "Low to Bright" },
+            { "name": "Lucky Bamboo", "interval": 5, "fertilizer": "Monthly (Liquid)", "img": "luckybamboo", "sunlight": "Indirect Bright" },
+
+            // --- Indian Medicinal & Sacred ---
+            { "name": "Tulsi (Holy Basil)", "interval": 2, "fertilizer": "Monthly (Organic)", "img": "tulsi,plant", "sunlight": "Direct Bright" },
+            { "name": "Neem Tree", "interval": 10, "fertilizer": "Yearly", "img": "neem,tree", "sunlight": "Direct Full Sun" },
+            { "name": "Curry Leaf (Kadi Patta)", "interval": 4, "fertilizer": "Every 2 months", "img": "curryleaf,plant", "sunlight": "Direct Bright" },
+            { "name": "Ashwagandha", "interval": 6, "fertilizer": "Quarterly", "img": "ashwagandha", "sunlight": "Direct Sun" },
+            { "name": "Brahmi", "interval": 2, "fertilizer": "Monthly", "img": "brahmi,herb", "sunlight": "Partial/Moist" },
+            { "name": "Mint (Pudina)", "interval": 2, "fertilizer": "Monthly", "img": "mint,herb", "sunlight": "Partial Shade" },
+            { "name": "Coriander (Dhaniya)", "interval": 2, "fertilizer": "Monthly", "img": "coriander,herb", "sunlight": "Partial Sun" },
+            { "name": "Betel Leaf (Paan)", "interval": 3, "fertilizer": "Monthly", "img": "betelleaf", "sunlight": "Partial Shade" },
+            { "name": "Lemongrass", "interval": 4, "fertilizer": "Monthly", "img": "lemongrass", "sunlight": "Direct Sun" },
+
+            // --- Indian Flowers ---
+            { "name": "Marigold (Genda)", "interval": 3, "fertilizer": "Bi-weekly", "img": "marigold,flower", "sunlight": "Direct Bright" },
+            { "name": "Mogra (Jasmine)", "interval": 4, "fertilizer": "Monthly (Flowering)", "img": "jasmine,mogra", "sunlight": "Direct Bright" },
+            { "name": "Hibiscus (Gudhal)", "interval": 2, "fertilizer": "Monthly", "img": "hibiscus,flower", "sunlight": "Direct Bright" },
+            { "name": "Rose (Desi Gulab)", "interval": 3, "fertilizer": "Monthly", "img": "redrose,flower", "sunlight": "Direct Bright" },
+            { "name": "Champa (Plumeria)", "interval": 6, "fertilizer": "Monthly", "img": "plumeria,flower", "sunlight": "Direct Bright" },
+            { "name": "Bougainvillea", "interval": 10, "fertilizer": "Monthly (Low N)", "img": "bougainvillea", "sunlight": "Direct Sun" },
+            { "name": "Raat Rani (Night Jasmine)", "interval": 4, "fertilizer": "Monthly", "img": "nightjasmine", "sunlight": "Direct/Partial" },
+            { "name": "Sadabahar (Periwinkle)", "interval": 4, "fertilizer": "Monthly", "img": "periwinkle,flower", "sunlight": "Direct Sun" },
+            { "name": "Lotus (Kamal)", "interval": 1, "fertilizer": "Monthly (Pond)", "img": "lotus,flower", "sunlight": "Direct Sun (Water)" },
+            { "name": "Aparajita (Butterfly Pea)", "interval": 4, "fertilizer": "Monthly", "img": "butterflypea,flower", "sunlight": "Direct/Partial" },
+
+            // --- Indian Fruits & Trees ---
+            { "name": "Mango Tree", "interval": 7, "fertilizer": "Seasonally", "img": "mangotree", "sunlight": "Direct Full Sun" },
+            { "name": "Guava (Amrood)", "interval": 5, "fertilizer": "Quarterly", "img": "guava,tree", "sunlight": "Direct Full Sun" },
+            { "name": "Pomegranate (Anar)", "interval": 5, "fertilizer": "Quarterly", "img": "pomegranate,tree", "sunlight": "Direct Full Sun" },
+            { "name": "Papaya", "interval": 4, "fertilizer": "Monthly", "img": "papaya,tree", "sunlight": "Direct Full Sun" },
+            { "name": "Banana Tree", "interval": 3, "fertilizer": "Monthly", "img": "bananatree", "sunlight": "Direct Sun" },
+            { "name": "Coconut Tree", "interval": 5, "fertilizer": "Quarterly", "img": "coconut,tree", "sunlight": "Direct Sun" },
+            { "name": "Chikoo (Sapodilla)", "interval": 6, "fertilizer": "Quarterly", "img": "chikoo,tree", "sunlight": "Direct Sun" },
+            { "name": "Sitaphal (Custard Apple)", "interval": 6, "fertilizer": "Quarterly", "img": "custardapple,fruit", "sunlight": "Direct Sun" },
+            { "name": "Jamun", "interval": 7, "fertilizer": "Yearly", "img": "jamun,tree", "sunlight": "Direct Sun" },
+            { "name": "Amla (Gooseberry)", "interval": 7, "fertilizer": "Quarterly", "img": "amla,tree", "sunlight": "Direct Sun" },
+            { "name": "Lemon (Nimbu)", "interval": 4, "fertilizer": "Monthly (Citrus)", "img": "lemontree", "sunlight": "Direct Sun" },
+            { "name": "Orange (Santra)", "interval": 5, "fertilizer": "Monthly", "img": "orangetree", "sunlight": "Direct Sun" },
+            { "name": "Jackfruit", "interval": 7, "fertilizer": "Yearly", "img": "jackfruit,tree", "sunlight": "Direct Sun" },
+            { "name": "Tamarind (Imli)", "interval": 10, "fertilizer": "Yearly", "img": "tamarind,tree", "sunlight": "Direct Sun" },
+            { "name": "Drumstick (Moringa)", "interval": 7, "fertilizer": "Monthly", "img": "drumstick,tree", "sunlight": "Direct Sun" },
+            { "name": "Peepal Tree", "interval": 10, "fertilizer": "Yearly", "img": "peepaltree", "sunlight": "Direct Sun" },
+            { "name": "Banyan Tree", "interval": 14, "fertilizer": "Yearly", "img": "banyantree", "sunlight": "Direct Sun" },
+            { "name": "Ashoka Tree", "interval": 7, "fertilizer": "Yearly", "img": "ashokatree", "sunlight": "Direct Sun" }
         ];
         this.isLoaded = true;
     }
