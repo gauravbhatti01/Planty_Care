@@ -1,0 +1,25 @@
+{
+  "name": "planty_care",
+  "version": "1.0.0",
+  "description": "",
+  "main": "bulk-add-ui.js",
+  "scripts": {
+    "start": "serve .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gauravbhatti01/Planty_Care.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/gauravbhatti01/Planty_Care/issues"
+  },
+  "homepage": "https://github.com/gauravbhatti01/Planty_Care#readme",
+  "dependencies": {
+    "serve": "^14.2.5"
+  }
+}
